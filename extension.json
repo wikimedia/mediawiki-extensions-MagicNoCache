@@ -1,13 +1,13 @@
 {
 	"name": "MagicNoCache",
-	"version": "1.6.0",
+	"version": "1.7.0",
 	"author": [
 		"[https://www.mediawiki.org/wiki/User:Kimon Kimon Andreou]",
 		"[https://www.mediawiki.org/wiki/User:Pastakhov Pavel Astakhov]",
 		"..."
 	],
 	"requires": {
-		"MediaWiki": ">= 1.38.0"
+		"MediaWiki": ">= 1.43.0"
 	},
 	"type": "parserhook",
 	"url": "https://www.mediawiki.org/wiki/Extension:MagicNoCache",
@@ -25,7 +25,9 @@
 		"MagicNoCacheMagic": "MagicNoCache.i18n.magic.php"
 	},
 	"Hooks": {
-		"InternalParseBeforeLinks": "MagicNoCacheHooks::magicwordCheck"
+		"GetDoubleUnderscoreIDs": "MagicNoCacheHooks::onGetDoubleUnderscoreIDs",
+		"ContentAlterParserOutput": "MagicNoCacheHooks::onContentAlterParserOutput",
+		"OutputPageParserOutput": "MagicNoCacheHooks::onOutputPageParserOutput"
 	},
 	"manifest_version": 1
 }

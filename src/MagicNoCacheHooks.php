@@ -1,26 +1,47 @@
 <?php
 
-use MediaWiki\MediaWikiServices;
+use MediaWiki\Content\Content;
+use MediaWiki\Output\OutputPage;
+use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Title\Title;
 
 class MagicNoCacheHooks {
 
 	/**
-	 * Check to see if we have the magic word in the article
-	 * @global OutputPage $wgOut
-	 * @global array $wgAction
-	 * @param Parser $parser
-	 * @param string &$text
+	 * Register __NOCACHE__ as a behavior switch. Both the legacy parser and
+	 * Parsoid remove it from the output and set a 'nocache' page property on
+	 * any page that uses it.
+	 *
+	 * @param string[] &$doubleUnderscoreIDs
 	 */
-	public static function magicwordCheck( Parser $parser, &$text ) {
-		global $wgOut, $wgAction;
+	public static function onGetDoubleUnderscoreIDs( array &$doubleUnderscoreIDs ) {
+		$doubleUnderscoreIDs[] = 'nocache';
+	}
 
-		$mw = MediaWikiServices::getInstance()->getMagicWordFactory()->
-			get( 'MAG_NOCACHE' );
+	/**
+	 * Keep pages that use __NOCACHE__ out of the parser cache.
+	 *
+	 * @param Content $content
+	 * @param Title $title
+	 * @param ParserOutput $parserOutput
+	 */
+	public static function onContentAlterParserOutput(
+		Content $content, Title $title, ParserOutput $parserOutput
+	) {
+		if ( $parserOutput->getPageProperty( 'nocache' ) !== null ) {
+			$parserOutput->updateCacheExpiry( 0 );
+		}
+	}
 
-		// if it is there, remove it and disable caching
-		if ( !in_array( $wgAction, [ 'submit', 'edit' ] ) && $mw->matchAndRemove( $text ) ) {
-			$parser->getOutput()->updateCacheExpiry( 0 );
-			$wgOut->disableClientCache();
+	/**
+	 * Keep pages that use __NOCACHE__ out of the browser cache.
+	 *
+	 * @param OutputPage $out
+	 * @param ParserOutput $parserOutput
+	 */
+	public static function onOutputPageParserOutput( OutputPage $out, ParserOutput $parserOutput ) {
+		if ( $parserOutput->getPageProperty( 'nocache' ) !== null ) {
+			$out->disableClientCache();
 		}
 	}
 
